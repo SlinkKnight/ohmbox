@@ -75,7 +75,7 @@ export function OhmBoxApp({ initialData }: Props) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [subcategory, setSubcategory] = useState("all");
-  const [stockFilter, setStockFilter] = useState<"all" | "in" | "out" | "low">("all");
+  const [stockFilter, setStockFilter] = useState<"all" | "in" | "out" | "low">("in");
   const [sortBy, setSortBy] = useState<"default" | "part_asc" | "qty_desc" | "qty_asc">("default");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
@@ -169,8 +169,8 @@ export function OhmBoxApp({ initialData }: Props) {
     if (category === "all") return [];
     const counts = new Map<string, number>();
     for (const i of items) {
-      if (i.category === category && i.subcategory) {
-        counts.set(i.subcategory, (counts.get(i.subcategory) ?? 0) + 1);
+      if (i.category === category && i.subcategory && i.quantity > 0) {
+        counts.set(i.subcategory, (counts.get(i.subcategory) ?? 0) + i.quantity);
       }
     }
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
@@ -192,8 +192,9 @@ export function OhmBoxApp({ initialData }: Props) {
     else if (stockFilter === "low") list = list.filter((i) => i.quantity > 0 && i.quantity <= i.minStock);
 
     if (q) {
-      list = list.filter((i) =>
-        [
+      list = list.filter((i) => {
+        if (i.quantity <= 0) return false;
+        return [
           i.partNumber,
           i.name,
           i.subcategory,
@@ -205,8 +206,8 @@ export function OhmBoxApp({ initialData }: Props) {
         ]
           .join(" ")
           .toLowerCase()
-          .includes(q)
-      );
+          .includes(q);
+      });
     }
 
     if (sortBy === "part_asc") {
@@ -401,8 +402,8 @@ export function OhmBoxApp({ initialData }: Props) {
   };
 
   const categoryCount = (id: CategoryId | "all") => {
-    if (id === "all") return summary.totalComponents;
-    return summary.byCategory[id]?.count ?? 0;
+    if (id === "all") return summary.totalUnits;
+    return summary.byCategory[id]?.units ?? 0;
   };
 
   return (
@@ -424,7 +425,7 @@ export function OhmBoxApp({ initialData }: Props) {
               id="ohmbox-search"
               type="search"
               className="search-input"
-              placeholder="Buscar código, valor, código EIA (104), gaveta..."
+              placeholder="Buscar em estoque: código, valor, gaveta..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -550,25 +551,23 @@ export function OhmBoxApp({ initialData }: Props) {
             )}
           </div>
 
-          <div className="side-section storage-note">
-            <div className="storage-line">
-              <span className={`dot ${storage === "tmp-json" ? "dot-warn" : ""}`} />
+          {storage !== "neon" && (
+            <div className="side-section storage-note">
+              <div className="storage-line">
+                <span className="dot dot-warn" />
+                <span>
+                  {storage === "tmp-json"
+                    ? "Banco desconectado"
+                    : "Banco JSON local"}
+                </span>
+              </div>
               <span>
-                {storage === "neon"
-                  ? "Neon Postgres ativo"
-                  : storage === "tmp-json"
-                  ? "Modo demo serverless"
-                  : "Banco JSON local"}
+                {storage === "tmp-json"
+                  ? "Conecte DATABASE_URL (Neon) na Vercel para persistência permanente."
+                  : "Salvo em data/inventory.json."}
               </span>
             </div>
-            <span>
-              {storage === "neon"
-                ? "Alterações persistidas no Neon Postgres."
-                : storage === "tmp-json"
-                ? "Conecte DATABASE_URL (Neon) na Vercel para persistência permanente."
-                : "Salvo em data/inventory.json."}
-            </span>
-          </div>
+          )}
         </aside>
 
         <main className="main">
@@ -595,8 +594,8 @@ export function OhmBoxApp({ initialData }: Props) {
             <div className="seg-group" role="group" aria-label="Filtro de estoque">
               {(
                 [
+                  ["in", "Em estoque"],
                   ["all", "Todos"],
-                  ["in", "Com estoque"],
                   ["out", "Zerados"],
                   ["low", "Baixo"],
                 ] as const
