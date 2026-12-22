@@ -212,9 +212,8 @@ export function OhmBoxApp({ initialData }: Props) {
     else if (stockFilter === "low") list = list.filter((i) => i.quantity > 0 && i.quantity <= i.minStock);
 
     if (q) {
-      list = list.filter((i) => {
-        if (i.quantity <= 0) return false;
-        return [
+      list = list.filter((i) =>
+        [
           i.partNumber,
           i.name,
           i.subcategory,
@@ -227,8 +226,8 @@ export function OhmBoxApp({ initialData }: Props) {
         ]
           .join(" ")
           .toLowerCase()
-          .includes(q);
-      });
+          .includes(q)
+      );
     }
 
     if (sortBy === "part_asc") {
@@ -446,7 +445,13 @@ export function OhmBoxApp({ initialData }: Props) {
               id="ohmbox-search"
               type="search"
               className="search-input"
-              placeholder="Buscar em estoque: código, valor, gaveta..."
+              placeholder={
+                stockFilter === "all"
+                  ? "Buscar em todos: código, valor, gaveta..."
+                  : stockFilter === "out"
+                  ? "Buscar zerados: código, valor, gaveta..."
+                  : "Buscar em estoque: código, valor, gaveta..."
+              }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
