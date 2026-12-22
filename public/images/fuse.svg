@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="368" rx="238" ry="20" fill="#000" fill-opacity="0.09"/>
+  <!-- Glass tube -->
+  <rect x="234" y="254" width="332" height="92" rx="12" fill="#FFFFFF" fill-opacity="0.55" stroke="#B7BDC2" stroke-width="3"/>
+  <!-- Internal fuse filament -->
+  <path d="M234 300 L318 300 L372 282 L428 318 L482 300 L566 300" stroke="#A6A9AD" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Glass specular stripe -->
+  <rect x="256" y="266" width="288" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.78"/>
+  <!-- Left & right metal end caps -->
+  <rect x="164" y="246" width="88" height="108" rx="10" fill="url(#capMetal)" stroke="#8B9196" stroke-width="2"/>
+  <rect x="548" y="246" width="88" height="108" rx="10" fill="url(#capMetal)" stroke="#8B9196" stroke-width="2"/>
+  <defs>
+    <linearGradient id="capMetal" x1="0" y1="246" x2="0" y2="354" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3E6E8"/>
+      <stop offset="0.35" stop-color="#C0C6CA"/>
+      <stop offset="0.75" stop-color="#9CA2A7"/>
+      <stop offset="1" stop-color="#CDD2D6"/>
+    </linearGradient>
+  </defs>
+</svg>

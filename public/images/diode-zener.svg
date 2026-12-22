@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="356" rx="210" ry="18" fill="#000" fill-opacity="0.09"/>
+  <!-- Axial leads -->
+  <rect x="96" y="292" width="608" height="16" rx="8" fill="url(#wire)" stroke="#8F959A" stroke-width="1.5"/>
+  <!-- Copper inner lead slugs -->
+  <rect x="304" y="276" width="54" height="48" rx="8" fill="#B57444"/>
+  <rect x="442" y="276" width="54" height="48" rx="8" fill="#B57444"/>
+  <!-- Amber glass DO-35 body -->
+  <rect x="296" y="254" width="208" height="92" rx="30" fill="url(#glass)" stroke="#C65C1A" stroke-width="2"/>
+  <!-- Black cathode band -->
+  <rect x="452" y="254" width="28" height="92" fill="#1C1E1D"/>
+  <!-- Glass highlight -->
+  <rect x="320" y="266" width="120" height="13" rx="6.5" fill="#FFE7C7" fill-opacity="0.5"/>
+  <defs>
+    <linearGradient id="wire" x1="0" y1="292" x2="0" y2="308" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3E6E8"/>
+      <stop offset="0.5" stop-color="#AEB4B8"/>
+      <stop offset="1" stop-color="#D5D9DC"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="254" x2="0" y2="346" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F29F4B" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#D96B27" stop-opacity="0.88"/>
+      <stop offset="1" stop-color="#A84712" stop-opacity="0.94"/>
+    </linearGradient>
+  </defs>
+</svg>

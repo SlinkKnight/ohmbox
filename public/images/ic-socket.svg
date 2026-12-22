@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="405" cy="408" rx="215" ry="26" fill="#000" fill-opacity="0.09"/>
+  <!-- Leads -->
+  <g fill="#B9BEC2" stroke="#858A8E" stroke-width="2">
+    <rect x="218" y="348" width="16" height="58" rx="3"/>
+    <rect x="266" y="348" width="16" height="58" rx="3"/>
+    <rect x="314" y="348" width="16" height="58" rx="3"/>
+    <rect x="362" y="348" width="16" height="58" rx="3"/>
+    <rect x="410" y="348" width="16" height="58" rx="3"/>
+    <rect x="458" y="348" width="16" height="58" rx="3"/>
+    <rect x="506" y="348" width="16" height="58" rx="3"/>
+    <rect x="554" y="348" width="16" height="58" rx="3"/>
+  </g>
+  <!-- Socket body -->
+  <rect x="190" y="218" width="420" height="136" rx="12" fill="#232524"/>
+  <rect x="190" y="218" width="420" height="44" rx="10" fill="#2E312F"/>
+  <!-- Center cutout -->
+  <rect x="242" y="266" width="316" height="42" rx="6" fill="#171918"/>
+  <!-- Left notch -->
+  <path d="M190 272 A18 18 0 0 1 190 308 Z" fill="#141615"/>
+  <!-- Top & bottom contact slots -->
+  <g fill="#0F1110">
+    <rect x="215" y="232" width="22" height="22" rx="3"/>
+    <rect x="263" y="232" width="22" height="22" rx="3"/>
+    <rect x="311" y="232" width="22" height="22" rx="3"/>
+    <rect x="359" y="232" width="22" height="22" rx="3"/>
+    <rect x="407" y="232" width="22" height="22" rx="3"/>
+    <rect x="455" y="232" width="22" height="22" rx="3"/>
+    <rect x="503" y="232" width="22" height="22" rx="3"/>
+    <rect x="551" y="232" width="22" height="22" rx="3"/>
+    <rect x="215" y="318" width="22" height="22" rx="3"/>
+    <rect x="263" y="318" width="22" height="22" rx="3"/>
+    <rect x="311" y="318" width="22" height="22" rx="3"/>
+    <rect x="359" y="318" width="22" height="22" rx="3"/>
+    <rect x="407" y="318" width="22" height="22" rx="3"/>
+    <rect x="455" y="318" width="22" height="22" rx="3"/>
+    <rect x="503" y="318" width="22" height="22" rx="3"/>
+    <rect x="551" y="318" width="22" height="22" rx="3"/>
+  </g>
+  <!-- Metallic pin clips inside slots -->
+  <g fill="#C6CACE">
+    <rect x="223" y="236" width="6" height="14" rx="1"/>
+    <rect x="271" y="236" width="6" height="14" rx="1"/>
+    <rect x="319" y="236" width="6" height="14" rx="1"/>
+    <rect x="367" y="236" width="6" height="14" rx="1"/>
+    <rect x="415" y="236" width="6" height="14" rx="1"/>
+    <rect x="463" y="236" width="6" height="14" rx="1"/>
+    <rect x="511" y="236" width="6" height="14" rx="1"/>
+    <rect x="559" y="236" width="6" height="14" rx="1"/>
+    <rect x="223" y="322" width="6" height="14" rx="1"/>
+    <rect x="271" y="322" width="6" height="14" rx="1"/>
+    <rect x="319" y="322" width="6" height="14" rx="1"/>
+    <rect x="367" y="322" width="6" height="14" rx="1"/>
+    <rect x="415" y="322" width="6" height="14" rx="1"/>
+    <rect x="463" y="322" width="6" height="14" rx="1"/>
+    <rect x="511" y="322" width="6" height="14" rx="1"/>
+    <rect x="559" y="322" width="6" height="14" rx="1"/>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="516" rx="95" ry="18" fill="#000" fill-opacity="0.1"/>
+  <!-- Leads -->
+  <g fill="url(#lead)" stroke="#7F8589" stroke-width="1.5">
+    <rect x="322" y="346" width="16" height="162" rx="3"/>
+    <rect x="392" y="346" width="16" height="162" rx="3"/>
+    <rect x="462" y="346" width="16" height="162" rx="3"/>
+  </g>
+  <g fill="#B9BFC3">
+    <path d="M316 346 H344 V382 L338 394 H322 L316 382 Z"/>
+    <path d="M386 346 H414 V382 L408 394 H392 L386 382 Z"/>
+    <path d="M456 346 H484 V382 L478 394 H462 L456 382 Z"/>
+  </g>
+  <!-- Metal heatsink tab -->
+  <path d="M294 92 C294 84 300 78 308 78 H492 C500 78 506 84 506 92 V202 H294 Z" fill="url(#tab)" stroke="#8B9195" stroke-width="2"/>
+  <circle cx="400" cy="134" r="30" fill="#F2F1ED" stroke="#8B9195" stroke-width="3"/>
+  <!-- Black epoxy body -->
+  <rect x="290" y="198" width="220" height="154" rx="10" fill="url(#body)"/>
+  <rect x="290" y="198" width="220" height="18" rx="6" fill="#323534" fill-opacity="0.6"/>
+  <defs>
+    <linearGradient id="tab" x1="294" y1="78" x2="506" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D8DCDE"/>
+      <stop offset="0.5" stop-color="#B9BFC3"/>
+      <stop offset="1" stop-color="#9CA3A8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="290" y1="198" x2="510" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2D302E"/>
+      <stop offset="1" stop-color="#191B1A"/>
+    </linearGradient>
+    <linearGradient id="lead" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D3D7DA"/>
+      <stop offset="0.5" stop-color="#AEB5B9"/>
+      <stop offset="1" stop-color="#D3D7DA"/>
+    </linearGradient>
+  </defs>
+</svg>

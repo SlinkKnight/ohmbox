@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="356" rx="210" ry="18" fill="#000" fill-opacity="0.09"/>
+  <!-- Axial leads -->
+  <rect x="96" y="292" width="608" height="16" rx="8" fill="url(#wire)" stroke="#8F959A" stroke-width="1.5"/>
+  <!-- Blue DO-35 DIAC glass/epoxy body -->
+  <rect x="296" y="252" width="208" height="96" rx="34" fill="url(#blueBody)" stroke="#15508F" stroke-width="2"/>
+  <!-- Subtle specular highlight -->
+  <rect x="322" y="264" width="156" height="16" rx="8" fill="#90C7FF" fill-opacity="0.45"/>
+  <defs>
+    <linearGradient id="wire" x1="0" y1="292" x2="0" y2="308" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3E6E8"/>
+      <stop offset="0.5" stop-color="#AEB4B8"/>
+      <stop offset="1" stop-color="#D5D9DC"/>
+    </linearGradient>
+    <linearGradient id="blueBody" x1="0" y1="252" x2="0" y2="348" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3E8EDE"/>
+      <stop offset="0.45" stop-color="#1E6EC4"/>
+      <stop offset="1" stop-color="#124A87"/>
+    </linearGradient>
+  </defs>
+</svg>

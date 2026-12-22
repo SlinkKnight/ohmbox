@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="364" rx="220" ry="20" fill="#000" fill-opacity="0.09"/>
+  <!-- Axial leads -->
+  <rect x="86" y="291" width="628" height="18" rx="9" fill="url(#wire)" stroke="#8F959A" stroke-width="1.5"/>
+  <!-- Black epoxy body -->
+  <rect x="278" y="242" width="244" height="116" rx="22" fill="url(#diodeBody)"/>
+  <!-- Silver cathode band -->
+  <rect x="454" y="242" width="32" height="116" fill="#C9CED2"/>
+  <rect x="454" y="242" width="32" height="22" fill="#E1E5E8" fill-opacity="0.7"/>
+  <defs>
+    <linearGradient id="wire" x1="0" y1="291" x2="0" y2="309" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3E6E8"/>
+      <stop offset="0.5" stop-color="#AEB4B8"/>
+      <stop offset="1" stop-color="#D5D9DC"/>
+    </linearGradient>
+    <linearGradient id="diodeBody" x1="0" y1="242" x2="0" y2="358" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#343836"/>
+      <stop offset="0.35" stop-color="#1E201F"/>
+      <stop offset="1" stop-color="#111211"/>
+    </linearGradient>
+  </defs>
+</svg>

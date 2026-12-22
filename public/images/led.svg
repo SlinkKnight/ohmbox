@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="508" rx="76" ry="14" fill="#000" fill-opacity="0.1"/>
+  <!-- Leads (anode longer on left) -->
+  <rect x="356" y="302" width="14" height="202" rx="4" fill="#B9BFC3" stroke="#858A8E" stroke-width="1.5"/>
+  <rect x="430" y="302" width="14" height="176" rx="4" fill="#B9BFC3" stroke="#858A8E" stroke-width="1.5"/>
+  <!-- Dome body -->
+  <path d="M326 280 V206 C326 164 359 130 400 130 C441 130 474 164 474 206 V280 Z" fill="url(#ledRed)" stroke="#9B1C1C" stroke-width="2"/>
+  <!-- Rim -->
+  <rect x="312" y="276" width="176" height="28" rx="6" fill="url(#ledRim)" stroke="#9B1C1C" stroke-width="2"/>
+  <!-- Internal anode/cathode silhouette -->
+  <path d="M362 276 V226 L388 226 L396 212 H362" stroke="#5E0E0E" stroke-opacity="0.35" stroke-width="8" stroke-linecap="round"/>
+  <path d="M438 276 V218 L412 218 L404 208 V276" fill="#5E0E0E" fill-opacity="0.28"/>
+  <!-- Highlight -->
+  <path d="M350 202 C350 172 370 150 392 146" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="ledRed" x1="326" y1="130" x2="474" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F05252" stop-opacity="0.92"/>
+      <stop offset="0.55" stop-color="#DC2626" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#991B1B" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="ledRim" x1="312" y1="276" x2="488" y2="276" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B91C1C"/>
+      <stop offset="0.5" stop-color="#EF4444"/>
+      <stop offset="1" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+</svg>
