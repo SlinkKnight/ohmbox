@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
+import { neon } from "@neondatabase/serverless";
 import {
   BulkLotInputItem,
   CategoryId,
@@ -13,18 +14,23 @@ import {
 } from "./types";
 import { createSeedDatabase } from "./seed-data";
 
-export type StorageBackend = "supabase" | "local-json" | "tmp-json";
+export type StorageBackend = "neon" | "local-json" | "tmp-json";
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
 const LOCAL_DATA_FILE = path.join(LOCAL_DATA_DIR, "inventory.json");
 const TMP_DATA_FILE = path.join(os.tmpdir(), "ohmbox-inventory.json");
 
-function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+function getDatabaseUrl(): string | null {
+  return (
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    process.env.NEON_DATABASE_URL?.trim() ||
+    null
+  );
 }
 
 export function getStorageBackend(): StorageBackend {
-  if (isSupabaseConfigured()) return "supabase";
+  if (getDatabaseUrl()) return "neon";
   if (process.env.VERCEL === "1" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     return "tmp-json";
   }
@@ -35,55 +41,45 @@ function getJsonFilePath(): string {
   return getStorageBackend() === "tmp-json" ? TMP_DATA_FILE : LOCAL_DATA_FILE;
 }
 
-async function supabaseRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const baseUrl = process.env.SUPABASE_URL!.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  const res = await fetch(`${baseUrl}/rest/v1/${endpoint}`, {
-    ...options,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    cache: "no-store",
-  });
+let neonSchemaReady = false;
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Supabase error (${res.status}): ${text}`);
+async function ensureNeonTable() {
+  const url = getDatabaseUrl()!;
+  const sql = neon(url);
+  if (!neonSchemaReady) {
+    await sql`
+      CREATE TABLE IF NOT EXISTS ohmbox_state (
+        id TEXT PRIMARY KEY,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    neonSchemaReady = true;
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  return sql;
 }
 
-async function readSupabaseDb(): Promise<InventoryDatabase> {
-  const rows = await supabaseRequest<Array<{ id: string; data: InventoryDatabase }>>(
-    "ohmbox_state?id=eq.main&select=id,data"
-  );
-  if (rows.length > 0 && rows[0].data?.components?.length) {
-    return rows[0].data;
+async function readNeonDb(): Promise<InventoryDatabase> {
+  const sql = await ensureNeonTable();
+  const rows = await sql`
+    SELECT data FROM ohmbox_state WHERE id = 'main' LIMIT 1
+  `;
+  if (rows.length > 0 && rows[0].data && Array.isArray((rows[0].data as InventoryDatabase).components)) {
+    return rows[0].data as InventoryDatabase;
   }
   const seed = createSeedDatabase();
-  await writeSupabaseDb(seed);
+  await writeNeonDb(seed);
   return seed;
 }
 
-async function writeSupabaseDb(db: InventoryDatabase): Promise<void> {
-  await supabaseRequest("ohmbox_state", {
-    method: "POST",
-    headers: {
-      Prefer: "resolution=merge-duplicates",
-    },
-    body: JSON.stringify({
-      id: "main",
-      data: db,
-      updated_at: new Date().toISOString(),
-    }),
-  });
+async function writeNeonDb(db: InventoryDatabase): Promise<void> {
+  const sql = await ensureNeonTable();
+  await sql`
+    INSERT INTO ohmbox_state (id, data, updated_at)
+    VALUES ('main', ${JSON.stringify(db)}::jsonb, NOW())
+    ON CONFLICT (id)
+    DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+  `;
 }
 
 function readLocalDb(): InventoryDatabase {
@@ -110,22 +106,21 @@ function writeLocalDb(db: InventoryDatabase): void {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, JSON.stringify(db, null, 2), "utf-8");
   } catch {
-    // Fallback to tmp if local FS is read-only
     fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(db, null, 2), "utf-8");
   }
 }
 
 export async function loadDb(): Promise<InventoryDatabase> {
-  if (isSupabaseConfigured()) {
-    return readSupabaseDb();
+  if (getDatabaseUrl()) {
+    return readNeonDb();
   }
   return readLocalDb();
 }
 
 export async function saveDb(db: InventoryDatabase): Promise<void> {
   db.updatedAt = new Date().toISOString();
-  if (isSupabaseConfigured()) {
-    await writeSupabaseDb(db);
+  if (getDatabaseUrl()) {
+    await writeNeonDb(db);
   } else {
     writeLocalDb(db);
   }
@@ -162,7 +157,6 @@ function findBestMatch(components: ComponentItem[], partNumber: string): Compone
   });
   if (direct) return direct;
 
-  // Match capacitor EIA code or compact value
   return components.find((c) => {
     if (c.eiaCode && target === c.eiaCode) return true;
     const alt = `R${target}`;

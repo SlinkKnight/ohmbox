@@ -79,7 +79,7 @@ export interface BulkLotInputItem {
 export interface ApiComponentListResponse {
   items: ComponentItem[];
   total: number;
-  storage: "supabase" | "local-json" | "tmp-json";
+  storage: "neon" | "local-json" | "tmp-json";
   summary: {
     totalComponents: number;
     totalUnits: number;

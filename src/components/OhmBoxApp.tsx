@@ -493,18 +493,18 @@ export function OhmBoxApp({ initialData }: Props) {
             <div className="storage-line">
               <span className={`dot ${storage === "tmp-json" ? "dot-warn" : ""}`} />
               <span>
-                {storage === "supabase"
-                  ? "Supabase conectado"
+                {storage === "neon"
+                  ? "Neon Postgres ativo"
                   : storage === "tmp-json"
                   ? "Modo demo serverless"
                   : "Banco JSON local"}
               </span>
             </div>
             <span>
-              {storage === "supabase"
-                ? "Alterações persistidas no Postgres."
+              {storage === "neon"
+                ? "Alterações persistidas no Neon Postgres."
                 : storage === "tmp-json"
-                ? "Conecte SUPABASE_URL na Vercel para persistência permanente."
+                ? "Conecte DATABASE_URL (Neon) na Vercel para persistência permanente."
                 : "Salvo em data/inventory.json."}
             </span>
           </div>

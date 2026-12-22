@@ -47,14 +47,12 @@ curl -X POST https://seu-ohmbox.vercel.app/api/lots/bulk \
   }'
 ```
 
-## Deploy na Vercel + Persistência
+## Deploy na Vercel + Persistência (Neon Postgres)
 
 1. Importe este repositório na [Vercel](https://vercel.com/new) (framework preset: **Next.js**).
-2. *(Recomendado para persistência permanente)* Crie um projeto no Supabase, rode [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor e adicione as variáveis de ambiente na Vercel:
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `OHMBOX_API_KEY` *(opcional, protege rotas de escrita da API)*
-3. Sem Supabase, o OhmBox funciona imediatamente usando JSON local (`data/inventory.json` em dev) ou `/tmp/ohmbox-inventory.json` na Vercel.
+2. *(Recomendado para persistência permanente)* Na aba **Storage** da Vercel, adicione **Neon Postgres** — a variável `DATABASE_URL` (ou `POSTGRES_URL`) é injetada automaticamente e o OhmBox cria a tabela `ohmbox_state` sozinho na primeira requisição.
+   - Opcional: defina `OHMBOX_API_KEY` para proteger as rotas de escrita da API.
+3. Sem `DATABASE_URL`, o OhmBox funciona imediatamente usando JSON local (`data/inventory.json` em dev) ou `/tmp/ohmbox-inventory.json` na Vercel.
 
 ## Rodando localmente
 
