@@ -168,14 +168,22 @@ function findBestMatch(components: ComponentItem[], partNumber: string): Compone
 function defaultImageForCategory(category: CategoryId, pkg?: string): string {
   if (category === "resistor") return "/images/resistor-axial.jpg";
   if (category === "capacitor") return "/images/cap-ceramic.jpg";
-  if (pkg?.toUpperCase().includes("24")) return "/images/cmos-dip24.jpg";
-  if (pkg?.toUpperCase().includes("14")) return "/images/cmos-dip14.jpg";
+  if (category === "diode") return "/images/diode-rectifier.svg";
+  if (category === "memory-cpu") return "/images/cmos-dip24.jpg";
+  if (pkg?.toUpperCase().includes("24") || pkg?.toUpperCase().includes("40") || pkg?.toUpperCase().includes("20")) {
+    return "/images/cmos-dip24.jpg";
+  }
+  if (pkg?.toUpperCase().includes("14") || pkg?.toUpperCase().includes("8")) return "/images/cmos-dip14.jpg";
   return "/images/cmos-dip16.jpg";
 }
 
 export function buildSummary(components: ComponentItem[]) {
   const byCategory: Record<CategoryId, { count: number; units: number }> = {
     "cmos-4000": { count: 0, units: 0 },
+    "logic-74xx": { count: 0, units: 0 },
+    "analog-ic": { count: 0, units: 0 },
+    "memory-cpu": { count: 0, units: 0 },
+    diode: { count: 0, units: 0 },
     resistor: { count: 0, units: 0 },
     capacitor: { count: 0, units: 0 },
     other: { count: 0, units: 0 },
@@ -183,8 +191,9 @@ export function buildSummary(components: ComponentItem[]) {
   let totalUnits = 0;
   let inStockCount = 0;
   for (const item of components) {
-    byCategory[item.category].count += 1;
-    byCategory[item.category].units += item.quantity;
+    const bucket = byCategory[item.category] ?? byCategory.other;
+    bucket.count += 1;
+    bucket.units += item.quantity;
     totalUnits += item.quantity;
     if (item.quantity > 0) inStockCount += 1;
   }

@@ -36,8 +36,12 @@ interface Props {
 const CATEGORY_META: Array<{ id: CategoryId | "all"; label: string }> = [
   { id: "all", label: "Todos" },
   { id: "cmos-4000", label: "CMOS Série 4000" },
-  { id: "resistor", label: "Resistores E12" },
+  { id: "logic-74xx", label: "Lógica 74xx" },
+  { id: "analog-ic", label: "CIs Analógicos" },
+  { id: "memory-cpu", label: "Memórias & CPUs" },
+  { id: "diode", label: "Diodos & DIAC" },
   { id: "capacitor", label: "Capacitores" },
+  { id: "resistor", label: "Resistores E12" },
   { id: "other", label: "Diversos" },
 ];
 
@@ -161,20 +165,22 @@ export function OhmBoxApp({ initialData }: Props) {
     setStorage(data.storage);
   };
 
-  const subcategories = useMemo(() => {
-    const base = category === "all" ? items : items.filter((i) => i.category === category);
-    const set = new Set<string>();
-    for (const i of base) {
-      if (i.subcategory) set.add(i.subcategory);
+  const subcategoryEntries = useMemo(() => {
+    if (category === "all") return [];
+    const counts = new Map<string, number>();
+    for (const i of items) {
+      if (i.category === category && i.subcategory) {
+        counts.set(i.subcategory, (counts.get(i.subcategory) ?? 0) + 1);
+      }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
   }, [items, category]);
 
   useEffect(() => {
-    if (subcategory !== "all" && !subcategories.includes(subcategory)) {
+    if (subcategory !== "all" && !subcategoryEntries.some(([name]) => name === subcategory)) {
       setSubcategory("all");
     }
-  }, [subcategories, subcategory]);
+  }, [subcategoryEntries, subcategory]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -475,18 +481,73 @@ export function OhmBoxApp({ initialData }: Props) {
           <div className="side-section">
             <div className="side-label">Categorias</div>
             <nav className="cat-list" aria-label="Categorias">
-              {CATEGORY_META.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`cat-item ${category === cat.id ? "active" : ""}`}
-                  onClick={() => setCategory(cat.id)}
-                >
-                  <span>{cat.label}</span>
-                  <span className="cat-count">{categoryCount(cat.id)}</span>
-                </button>
-              ))}
+              {CATEGORY_META.map((cat) => {
+                const isActive = category === cat.id;
+                const showNested = isActive && cat.id !== "all" && subcategoryEntries.length > 1;
+                return (
+                  <div key={cat.id} className="cat-group">
+                    <button
+                      type="button"
+                      className={`cat-item ${isActive ? "active" : ""}`}
+                      onClick={() => {
+                        setCategory(cat.id);
+                        setSubcategory("all");
+                      }}
+                    >
+                      <span>{cat.label}</span>
+                      <span className="cat-count">{categoryCount(cat.id)}</span>
+                    </button>
+
+                    {showNested && (
+                      <div className="subcat-list" aria-label={`Subcategorias de ${cat.label}`}>
+                        <button
+                          type="button"
+                          className={`subcat-item ${subcategory === "all" ? "active" : ""}`}
+                          onClick={() => setSubcategory("all")}
+                        >
+                          <span>Todas</span>
+                          <span className="subcat-count">{categoryCount(cat.id)}</span>
+                        </button>
+                        {subcategoryEntries.map(([subName, subCount]) => (
+                          <button
+                            key={subName}
+                            type="button"
+                            className={`subcat-item ${subcategory === subName ? "active" : ""}`}
+                            onClick={() => setSubcategory(subName)}
+                          >
+                            <span>{subName}</span>
+                            <span className="subcat-count">{subCount}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </nav>
+
+            {category !== "all" && subcategoryEntries.length > 1 && (
+              <div className="mobile-subcats" aria-label="Subcategorias">
+                <button
+                  type="button"
+                  className={`subcat-item ${subcategory === "all" ? "active" : ""}`}
+                  onClick={() => setSubcategory("all")}
+                >
+                  <span>Todas</span>
+                </button>
+                {subcategoryEntries.map(([subName, subCount]) => (
+                  <button
+                    key={subName}
+                    type="button"
+                    className={`subcat-item ${subcategory === subName ? "active" : ""}`}
+                    onClick={() => setSubcategory(subName)}
+                  >
+                    <span>{subName}</span>
+                    <span className="subcat-count">{subCount}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="side-section storage-note">
@@ -550,22 +611,6 @@ export function OhmBoxApp({ initialData }: Props) {
                 </button>
               ))}
             </div>
-
-            {subcategories.length > 1 && (
-              <select
-                className="select"
-                aria-label="Subcategoria"
-                value={subcategory}
-                onChange={(e) => setSubcategory(e.target.value)}
-              >
-                <option value="all">Todas subcategorias</option>
-                {subcategories.map((sub) => (
-                  <option key={sub} value={sub}>
-                    {sub}
-                  </option>
-                ))}
-              </select>
-            )}
 
             <select
               className="select"
@@ -1086,10 +1131,14 @@ export function OhmBoxApp({ initialData }: Props) {
                         value={newForm.category}
                         onChange={(e) => setNewForm({ ...newForm, category: e.target.value as CategoryId })}
                       >
-                        <option value="other">Diversos</option>
                         <option value="cmos-4000">CMOS Série 4000</option>
-                        <option value="resistor">Resistor</option>
-                        <option value="capacitor">Capacitor</option>
+                        <option value="logic-74xx">Lógica 74xx</option>
+                        <option value="analog-ic">CIs Analógicos</option>
+                        <option value="memory-cpu">Memórias & CPUs</option>
+                        <option value="diode">Diodos & DIAC</option>
+                        <option value="capacitor">Capacitores</option>
+                        <option value="resistor">Resistores E12</option>
+                        <option value="other">Diversos</option>
                       </select>
                     </div>
                   </div>

@@ -1,4 +1,12 @@
-export type CategoryId = "cmos-4000" | "resistor" | "capacitor" | "other";
+export type CategoryId =
+  | "cmos-4000"
+  | "logic-74xx"
+  | "analog-ic"
+  | "memory-cpu"
+  | "diode"
+  | "resistor"
+  | "capacitor"
+  | "other";
 
 export interface ComponentItem {
   id: string;
