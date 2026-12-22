@@ -110,11 +110,47 @@ function writeLocalDb(db: InventoryDatabase): void {
   }
 }
 
-export async function loadDb(): Promise<InventoryDatabase> {
-  if (getDatabaseUrl()) {
-    return readNeonDb();
+const SUBCATEGORY_TO_CATEGORY: Record<string, CategoryId> = {
+  "TTL 74LS": "logic-74xx",
+  "CMOS 74HC": "logic-74xx",
+  "Amp. Operacionais": "analog-ic",
+  Temporizadores: "analog-ic",
+  "PLL & Áudio": "analog-ic",
+  "Conversores A/D": "analog-ic",
+  "Drivers & Motores": "analog-ic",
+  Microprocessadores: "memory-cpu",
+  "Memórias EPROM": "memory-cpu",
+  "Memórias EEPROM": "memory-cpu",
+  "Memórias SRAM": "memory-cpu",
+  "Diodos Retificadores": "diode",
+  "Diodos Schottky": "diode",
+  "Diodos Zener": "diode",
+  "Diodos de Sinal": "diode",
+  DIAC: "diode",
+};
+
+function migrateCategoriesIfNeeded(db: InventoryDatabase): boolean {
+  let changed = false;
+  for (const item of db.components) {
+    const target = SUBCATEGORY_TO_CATEGORY[item.subcategory];
+    if (target && item.category === "other") {
+      item.category = target;
+      changed = true;
+    }
   }
-  return readLocalDb();
+  if ((db.version ?? 1) < 2) {
+    db.version = 2;
+    changed = true;
+  }
+  return changed;
+}
+
+export async function loadDb(): Promise<InventoryDatabase> {
+  const db = getDatabaseUrl() ? await readNeonDb() : readLocalDb();
+  if (migrateCategoriesIfNeeded(db)) {
+    await saveDb(db);
+  }
+  return db;
 }
 
 export async function saveDb(db: InventoryDatabase): Promise<void> {
