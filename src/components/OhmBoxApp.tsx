@@ -169,8 +169,8 @@ export function OhmBoxApp({ initialData }: Props) {
     if (category === "all") return [];
     const counts = new Map<string, number>();
     for (const i of items) {
-      if (i.category === category && i.subcategory && i.quantity > 0) {
-        counts.set(i.subcategory, (counts.get(i.subcategory) ?? 0) + i.quantity);
+      if (i.category === category && i.subcategory) {
+        counts.set(i.subcategory, (counts.get(i.subcategory) ?? 0) + (i.quantity > 0 ? i.quantity : 0));
       }
     }
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
