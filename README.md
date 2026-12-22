@@ -1,34 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OhmBox
 
-## Getting Started
+Sistema web e API REST para controle de estoque de componentes eletrônicos de bancada.
 
-First, run the development server:
+## O que já vem pré-cadastrado (0 un.)
+
+- **CMOS Série 4000 completa** (CD4000–CD40194 + CD45xx clássicos) — foto por encapsulamento (`DIP-14`, `DIP-16`, `DIP-24`) e link direto para datasheet.
+- **Resistores Série E12** (10 Ω até 1 MΩ, 1/4W ±5%) — foto axial + **código de cores dinâmico de 4 faixas** em cada item.
+- **Capacitores básicos**: cerâmicos disco (10 pF – 470 nF, com código EIA `104`, `103`, etc.) e eletrolíticos radiais (1 µF – 4700 µF).
+
+## Recursos
+
+- Tema **claro e escuro** com botão de alternância salvo no navegador.
+- Visualização em **grade (com fotos)** e **tabela densa**.
+- Ajuste rápido de estoque (`−1`, `+1`, `+10`, `+50`), gaveta/localização, notas e histórico de movimentações.
+- Exportação em **CSV** e **JSON**.
+- **API REST** pronta para entrada de lotes via foto (`/api/lots/bulk`).
+
+## Endpoints da API
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/health` | Status da API e backend de armazenamento |
+| `GET` | `/api/components` | Lista e filtra (`q`, `category`, `subcategory`, `stock`, `sort`) |
+| `POST` | `/api/components` | Cadastra novo componente |
+| `GET` | `/api/components/:id` | Detalhes + movimentações |
+| `PATCH` | `/api/components/:id` | Atualiza metadados, gaveta, foto ou datasheet |
+| `DELETE` | `/api/components/:id` | Remove componente |
+| `POST` | `/api/components/:id/stock` | Ajusta quantidade (`{ delta }` ou `{ set }`) |
+| `POST` | `/api/lots/bulk` | Entrada de lote com match inteligente por código/valor |
+| `GET` | `/api/lots` | Histórico de lotes e movimentações |
+| `GET` | `/api/export?format=csv\|json` | Download do inventário |
+
+### Exemplo: adicionar lote via API
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+curl -X POST https://seu-ohmbox.vercel.app/api/lots/bulk \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $OHMBOX_API_KEY" \
+  -d '{
+    "label": "Lote foto bancada",
+    "items": [
+      { "partNumber": "CD4017", "quantity": 10, "location": "A1" },
+      { "partNumber": "R-10kΩ", "quantity": 50, "location": "R2" },
+      { "partNumber": "104", "quantity": 25, "location": "C1" }
+    ]
+  }'
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy na Vercel + Persistência
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Importe este repositório na [Vercel](https://vercel.com/new) (framework preset: **Next.js**).
+2. *(Recomendado para persistência permanente)* Crie um projeto no Supabase, rode [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor e adicione as variáveis de ambiente na Vercel:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `OHMBOX_API_KEY` *(opcional, protege rotas de escrita da API)*
+3. Sem Supabase, o OhmBox funciona imediatamente usando JSON local (`data/inventory.json` em dev) ou `/tmp/ohmbox-inventory.json` na Vercel.
 
-## Learn More
+## Rodando localmente
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
