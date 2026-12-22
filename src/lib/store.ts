@@ -244,6 +244,20 @@ const CMOS_SUBSUBCATEGORY_MAP: Record<string, string> = {
   CD4093: "NAND Schmitt",
 };
 
+const LOGIC_74XX_MERGE_MAP: Record<
+  string,
+  { subcategory: string; subsubcategory: string; familyTags: string[] }
+> = {
+  SN74LS02N: { subcategory: "Portas Lógicas", subsubcategory: "NOR", familyTags: ["ttl", "74ls", "74xx"] },
+  SN74HC02N: { subcategory: "Portas Lógicas", subsubcategory: "NOR", familyTags: ["cmos", "74hc", "74xx"] },
+  SN74LS08: { subcategory: "Portas Lógicas", subsubcategory: "AND", familyTags: ["ttl", "74ls", "74xx"] },
+  MC74HC04N: { subcategory: "Portas Lógicas", subsubcategory: "Inversor (NOT)", familyTags: ["cmos", "74hc", "74xx"] },
+  SN74LS164N: { subcategory: "Registradores", subsubcategory: "Deslocamento (Shift)", familyTags: ["ttl", "74ls", "74xx"] },
+  SN74LS138: { subcategory: "Decodificadores", subsubcategory: "BCD / Linhas", familyTags: ["ttl", "74ls", "74xx"] },
+  SN74LS245: { subcategory: "Arrays & Buffers", subsubcategory: "Buffer Não-Inversor", familyTags: ["ttl", "74ls", "74xx"] },
+  SN74HC273: { subcategory: "Flip-Flops", subsubcategory: "Flip-Flop D", familyTags: ["cmos", "74hc", "74xx"] },
+};
+
 function migrateCategoriesIfNeeded(db: InventoryDatabase): boolean {
   let changed = false;
   for (const item of db.components) {
@@ -257,9 +271,35 @@ function migrateCategoriesIfNeeded(db: InventoryDatabase): boolean {
       item.subsubcategory = subsub;
       changed = true;
     }
+    const merge74 = LOGIC_74XX_MERGE_MAP[item.partNumber];
+    if (merge74) {
+      if (item.category !== "cmos-4000") {
+        item.category = "cmos-4000";
+        changed = true;
+      }
+      if (item.subcategory !== merge74.subcategory) {
+        item.subcategory = merge74.subcategory;
+        changed = true;
+      }
+      if (item.subsubcategory !== merge74.subsubcategory) {
+        item.subsubcategory = merge74.subsubcategory;
+        changed = true;
+      }
+      const existingTags = new Set(item.tags ?? []);
+      for (const t of merge74.familyTags) {
+        if (!existingTags.has(t)) {
+          existingTags.add(t);
+          changed = true;
+        }
+      }
+      item.tags = Array.from(existingTags);
+    } else if (item.category === "logic-74xx") {
+      item.category = "cmos-4000";
+      changed = true;
+    }
   }
-  if ((db.version ?? 1) < 3) {
-    db.version = 3;
+  if ((db.version ?? 1) < 4) {
+    db.version = 4;
     changed = true;
   }
   return changed;

@@ -35,8 +35,7 @@ interface Props {
 
 const CATEGORY_META: Array<{ id: CategoryId | "all"; label: string }> = [
   { id: "all", label: "Todos" },
-  { id: "cmos-4000", label: "CMOS Série 4000" },
-  { id: "logic-74xx", label: "Lógica 74xx" },
+  { id: "cmos-4000", label: "CIs Digitais" },
   { id: "analog-ic", label: "CIs Analógicos" },
   { id: "memory-cpu", label: "Memórias & CPUs" },
   { id: "diode", label: "Diodos & DIAC" },
@@ -1222,8 +1221,7 @@ export function OhmBoxApp({ initialData }: Props) {
                         value={newForm.category}
                         onChange={(e) => setNewForm({ ...newForm, category: e.target.value as CategoryId })}
                       >
-                        <option value="cmos-4000">CMOS Série 4000</option>
-                        <option value="logic-74xx">Lógica 74xx</option>
+                        <option value="cmos-4000">CIs Digitais</option>
                         <option value="analog-ic">CIs Analógicos</option>
                         <option value="memory-cpu">Memórias & CPUs</option>
                         <option value="diode">Diodos & DIAC</option>
