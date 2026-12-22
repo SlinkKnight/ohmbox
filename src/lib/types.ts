@@ -14,6 +14,7 @@ export interface ComponentItem {
   name: string;
   category: CategoryId;
   subcategory: string;
+  subsubcategory?: string;
   quantity: number;
   minStock: number;
   unit: string;

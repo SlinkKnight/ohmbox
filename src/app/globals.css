@@ -383,6 +383,59 @@ textarea {
   color: var(--accent);
 }
 
+.subcat-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.subsubcat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px 10px;
+  padding-left: 8px;
+  border-left: 1px dashed var(--border-strong);
+}
+
+.subsubcat-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  border-radius: 5px;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.subsubcat-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.subsubcat-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.subsubcat-count {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.subsubcat-item.active .subsubcat-count {
+  color: var(--accent);
+}
+
 .mobile-subcats {
   display: none;
 }
@@ -1048,7 +1101,8 @@ tbody tr:hover {
     white-space: nowrap;
   }
 
-  .subcat-list {
+  .subcat-list,
+  .subsubcat-list {
     display: none;
   }
 

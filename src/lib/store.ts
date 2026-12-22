@@ -129,6 +129,121 @@ const SUBCATEGORY_TO_CATEGORY: Record<string, CategoryId> = {
   DIAC: "diode",
 };
 
+const CMOS_SUBSUBCATEGORY_MAP: Record<string, string> = {
+  // Portas Lógicas
+  CD4000: "NOR",
+  CD4001: "NOR",
+  CD4002: "NOR",
+  CD4025: "NOR",
+  CD4078: "NOR",
+  CD4011: "NAND",
+  CD4012: "NAND",
+  CD4023: "NAND",
+  CD4068: "NAND",
+  CD4073: "AND",
+  CD4081: "AND",
+  CD4082: "AND",
+  CD4071: "OR",
+  CD4072: "OR",
+  CD4075: "OR",
+  CD4030: "XOR / XNOR",
+  CD4070: "XOR / XNOR",
+  CD4077: "XOR / XNOR",
+  CD4069: "Inversor (NOT)",
+  CD4048: "AND-OR-Invert / Multi",
+  CD4085: "AND-OR-Invert / Multi",
+  CD4086: "AND-OR-Invert / Multi",
+  // Contadores
+  CD4017: "Johnson / Década",
+  CD4022: "Johnson / Década",
+  CD4020: "Binário Ripple",
+  CD4024: "Binário Ripple",
+  CD4040: "Binário Ripple",
+  CD4060: "Binário Ripple",
+  CD4029: "Síncrono / Up-Down",
+  CD40160: "Síncrono / Up-Down",
+  CD40161: "Síncrono / Up-Down",
+  CD40162: "Síncrono / Up-Down",
+  CD40163: "Síncrono / Up-Down",
+  CD40192: "Síncrono / Up-Down",
+  CD40193: "Síncrono / Up-Down",
+  CD4516: "Síncrono / Up-Down",
+  CD4518: "Síncrono / Up-Down",
+  CD4520: "Síncrono / Up-Down",
+  CD4026: "7 Segmentos",
+  CD4033: "7 Segmentos",
+  CD40110: "7 Segmentos",
+  CD4018: "Programável ÷N",
+  CD4059: "Programável ÷N",
+  // Decodificadores
+  CD4511: "7 Segmentos LED",
+  CD4543: "7 Segmentos LED",
+  CD4054: "Driver LCD",
+  CD4055: "Driver LCD",
+  CD4056: "Driver LCD",
+  CD4028: "BCD / Linhas",
+  CD4514: "BCD / Linhas",
+  CD4515: "BCD / Linhas",
+  CD4555: "BCD / Linhas",
+  CD4556: "BCD / Linhas",
+  CD40147: "Codificador Prioridade",
+  CD4532: "Codificador Prioridade",
+  // Chaves & Mux
+  CD4051: "Mux / Demux Analógico",
+  CD4052: "Mux / Demux Analógico",
+  CD4053: "Mux / Demux Analógico",
+  CD4067: "Mux / Demux Analógico",
+  CD4097: "Mux / Demux Analógico",
+  MC14067BCP: "Mux / Demux Analógico",
+  CD4016: "Chave Bilateral",
+  CD4066: "Chave Bilateral",
+  CD4019: "Seletor Lógico",
+  // Registradores
+  CD4014: "Deslocamento (Shift)",
+  CD4015: "Deslocamento (Shift)",
+  CD4021: "Deslocamento (Shift)",
+  CD4031: "Deslocamento (Shift)",
+  CD4035: "Deslocamento (Shift)",
+  CD4094: "Deslocamento (Shift)",
+  CD4034: "Bidirecional / Universal",
+  CD40194: "Bidirecional / Universal",
+  CD4076: "Tipo D",
+  // Arrays & Buffers
+  CD4009: "Buffer Inversor",
+  CD4049: "Buffer Inversor",
+  CD4010: "Buffer Não-Inversor",
+  CD4050: "Buffer Não-Inversor",
+  CD4503: "Buffer Não-Inversor",
+  CD4007: "Par CMOS / Driver",
+  CD4041: "Par CMOS / Driver",
+  CD40107: "Par CMOS / Driver",
+  // Flip-Flops
+  CD4013: "Flip-Flop D",
+  CD40174: "Flip-Flop D",
+  CD40175: "Flip-Flop D",
+  CD4027: "Flip-Flop JK",
+  CD4042: "Latch",
+  CD4043: "Latch",
+  CD4044: "Latch",
+  CD4099: "Latch",
+  // Osciladores & PLL
+  CD4047: "Multivibrador",
+  CD4098: "Multivibrador",
+  CD4528: "Multivibrador",
+  CD4538: "Multivibrador",
+  CD4046: "PLL",
+  CD4541: "Temporizador",
+  // Aritmética
+  CD4008: "Somador",
+  CD4063: "Comparador",
+  CD4585: "Comparador",
+  CD4089: "Multiplicador",
+  // Schmitt Trigger
+  CD40106: "Inversor Schmitt",
+  CD4584: "Inversor Schmitt",
+  CD4093: "NAND Schmitt",
+};
+
 function migrateCategoriesIfNeeded(db: InventoryDatabase): boolean {
   let changed = false;
   for (const item of db.components) {
@@ -137,9 +252,14 @@ function migrateCategoriesIfNeeded(db: InventoryDatabase): boolean {
       item.category = target;
       changed = true;
     }
+    const subsub = CMOS_SUBSUBCATEGORY_MAP[item.partNumber];
+    if (subsub && item.subsubcategory !== subsub) {
+      item.subsubcategory = subsub;
+      changed = true;
+    }
   }
-  if ((db.version ?? 1) < 2) {
-    db.version = 2;
+  if ((db.version ?? 1) < 3) {
+    db.version = 3;
     changed = true;
   }
   return changed;

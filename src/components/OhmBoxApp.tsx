@@ -75,6 +75,7 @@ export function OhmBoxApp({ initialData }: Props) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [subcategory, setSubcategory] = useState("all");
+  const [subsubcategory, setSubsubcategory] = useState("all");
   const [stockFilter, setStockFilter] = useState<"all" | "in" | "out" | "low">("in");
   const [sortBy, setSortBy] = useState<"default" | "part_asc" | "qty_desc" | "qty_asc">("default");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
@@ -176,17 +177,36 @@ export function OhmBoxApp({ initialData }: Props) {
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
   }, [items, category]);
 
+  const subsubcategoryEntries = useMemo(() => {
+    if (category === "all" || subcategory === "all") return [];
+    const counts = new Map<string, number>();
+    for (const i of items) {
+      if (i.category === category && i.subcategory === subcategory && i.subsubcategory) {
+        counts.set(i.subsubcategory, (counts.get(i.subsubcategory) ?? 0) + (i.quantity > 0 ? i.quantity : 0));
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  }, [items, category, subcategory]);
+
   useEffect(() => {
     if (subcategory !== "all" && !subcategoryEntries.some(([name]) => name === subcategory)) {
       setSubcategory("all");
+      setSubsubcategory("all");
     }
   }, [subcategoryEntries, subcategory]);
+
+  useEffect(() => {
+    if (subsubcategory !== "all" && !subsubcategoryEntries.some(([name]) => name === subsubcategory)) {
+      setSubsubcategory("all");
+    }
+  }, [subsubcategoryEntries, subsubcategory]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = items.slice();
     if (category !== "all") list = list.filter((i) => i.category === category);
     if (subcategory !== "all") list = list.filter((i) => i.subcategory === subcategory);
+    if (subsubcategory !== "all") list = list.filter((i) => i.subsubcategory === subsubcategory);
     if (stockFilter === "in") list = list.filter((i) => i.quantity > 0);
     else if (stockFilter === "out") list = list.filter((i) => i.quantity === 0);
     else if (stockFilter === "low") list = list.filter((i) => i.quantity > 0 && i.quantity <= i.minStock);
@@ -198,6 +218,7 @@ export function OhmBoxApp({ initialData }: Props) {
           i.partNumber,
           i.name,
           i.subcategory,
+          i.subsubcategory ?? "",
           i.package,
           i.location,
           i.specs,
@@ -219,7 +240,7 @@ export function OhmBoxApp({ initialData }: Props) {
     }
 
     return list;
-  }, [items, category, subcategory, stockFilter, query, sortBy]);
+  }, [items, category, subcategory, subsubcategory, stockFilter, query, sortBy]);
 
   const openDetails = async (item: ComponentItem) => {
     setSelected(item);
@@ -493,6 +514,7 @@ export function OhmBoxApp({ initialData }: Props) {
                       onClick={() => {
                         setCategory(cat.id);
                         setSubcategory("all");
+                        setSubsubcategory("all");
                       }}
                     >
                       <span>{cat.label}</span>
@@ -504,22 +526,57 @@ export function OhmBoxApp({ initialData }: Props) {
                         <button
                           type="button"
                           className={`subcat-item ${subcategory === "all" ? "active" : ""}`}
-                          onClick={() => setSubcategory("all")}
+                          onClick={() => {
+                            setSubcategory("all");
+                            setSubsubcategory("all");
+                          }}
                         >
                           <span>Todas</span>
                           <span className="subcat-count">{categoryCount(cat.id)}</span>
                         </button>
-                        {subcategoryEntries.map(([subName, subCount]) => (
-                          <button
-                            key={subName}
-                            type="button"
-                            className={`subcat-item ${subcategory === subName ? "active" : ""}`}
-                            onClick={() => setSubcategory(subName)}
-                          >
-                            <span>{subName}</span>
-                            <span className="subcat-count">{subCount}</span>
-                          </button>
-                        ))}
+                        {subcategoryEntries.map(([subName, subCount]) => {
+                          const isSubActive = subcategory === subName;
+                          const showSubSub = isSubActive && subsubcategoryEntries.length > 1;
+                          return (
+                            <div key={subName} className="subcat-group">
+                              <button
+                                type="button"
+                                className={`subcat-item ${isSubActive ? "active" : ""}`}
+                                onClick={() => {
+                                  setSubcategory(subName);
+                                  setSubsubcategory("all");
+                                }}
+                              >
+                                <span>{subName}</span>
+                                <span className="subcat-count">{subCount}</span>
+                              </button>
+
+                              {showSubSub && (
+                                <div className="subsubcat-list" aria-label={`Funções de ${subName}`}>
+                                  <button
+                                    type="button"
+                                    className={`subsubcat-item ${subsubcategory === "all" ? "active" : ""}`}
+                                    onClick={() => setSubsubcategory("all")}
+                                  >
+                                    <span>Todas</span>
+                                    <span className="subsubcat-count">{subCount}</span>
+                                  </button>
+                                  {subsubcategoryEntries.map(([ssName, ssCount]) => (
+                                    <button
+                                      key={ssName}
+                                      type="button"
+                                      className={`subsubcat-item ${subsubcategory === ssName ? "active" : ""}`}
+                                      onClick={() => setSubsubcategory(ssName)}
+                                    >
+                                      <span>{ssName}</span>
+                                      <span className="subsubcat-count">{ssCount}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -532,7 +589,10 @@ export function OhmBoxApp({ initialData }: Props) {
                 <button
                   type="button"
                   className={`subcat-item ${subcategory === "all" ? "active" : ""}`}
-                  onClick={() => setSubcategory("all")}
+                  onClick={() => {
+                    setSubcategory("all");
+                    setSubsubcategory("all");
+                  }}
                 >
                   <span>Todas</span>
                 </button>
@@ -541,10 +601,36 @@ export function OhmBoxApp({ initialData }: Props) {
                     key={subName}
                     type="button"
                     className={`subcat-item ${subcategory === subName ? "active" : ""}`}
-                    onClick={() => setSubcategory(subName)}
+                    onClick={() => {
+                      setSubcategory(subName);
+                      setSubsubcategory("all");
+                    }}
                   >
                     <span>{subName}</span>
                     <span className="subcat-count">{subCount}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {category !== "all" && subcategory !== "all" && subsubcategoryEntries.length > 1 && (
+              <div className="mobile-subcats" aria-label="Funções">
+                <button
+                  type="button"
+                  className={`subcat-item ${subsubcategory === "all" ? "active" : ""}`}
+                  onClick={() => setSubsubcategory("all")}
+                >
+                  <span>Todas funções</span>
+                </button>
+                {subsubcategoryEntries.map(([ssName, ssCount]) => (
+                  <button
+                    key={ssName}
+                    type="button"
+                    className={`subcat-item ${subsubcategory === ssName ? "active" : ""}`}
+                    onClick={() => setSubsubcategory(ssName)}
+                  >
+                    <span>{ssName}</span>
+                    <span className="subcat-count">{ssCount}</span>
                   </button>
                 ))}
               </div>
@@ -659,6 +745,7 @@ export function OhmBoxApp({ initialData }: Props) {
                   setQuery("");
                   setCategory("all");
                   setSubcategory("all");
+                  setSubsubcategory("all");
                   setStockFilter("all");
                 }}
               >
