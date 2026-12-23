@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="496" rx="140" ry="18" fill="#000" fill-opacity="0.09"/>
+  <g fill="#B9BFC3" stroke="#858A8E" stroke-width="1.5">
+    <rect x="330" y="348" width="14" height="142" rx="4"/>
+    <rect x="456" y="348" width="14" height="142" rx="4"/>
+  </g>
+  <!-- Metallic silver rim -->
+  <ellipse cx="400" cy="242" rx="116" ry="116" fill="#B5BBC0" stroke="#7E8489" stroke-width="3"/>
+  <!-- Ceramic/white face -->
+  <circle cx="400" cy="242" r="96" fill="#ECEAE4" stroke="#C6C2B8" stroke-width="2"/>
+  <!-- Classic reddish-brown LDR serpentine trace -->
+  <path d="M326 196 H468 C478 196 478 214 468 214 H336 C324 214 324 232 336 232 H464 C476 232 476 250 464 250 H336 C324 250 324 268 336 268 H464 C476 268 476 286 464 286 H328"
+        stroke="#B35327" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="400" cy="242" r="96" fill="#FFFFFF" fill-opacity="0.16"/>
+</svg>

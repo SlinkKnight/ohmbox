@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="368" rx="220" ry="18" fill="#000" fill-opacity="0.09"/>
+  <!-- Leads -->
+  <rect x="92" y="292" width="616" height="16" rx="8" fill="#B9BFC3" stroke="#858A8E" stroke-width="1.5"/>
+  <!-- Green axial inductor body -->
+  <path d="M250 264 C250 244 268 232 292 232 H308 C324 232 336 244 352 244 H448 C464 244 476 232 492 232 H508 C532 232 550 244 550 264 V336 C550 356 532 368 508 368 H492 C476 368 464 356 448 356 H352 C336 356 324 368 308 368 H292 C268 368 250 356 250 336 Z" fill="url(#indGreen)" stroke="#235E40" stroke-width="2.5"/>
+  <!-- 15uH color bands: brown (1), green (5), black (x1), silver (±10%) -->
+  <rect x="318" y="244" width="22" height="112" fill="#6F3E1E"/>
+  <rect x="366" y="244" width="22" height="112" fill="#1E8A44"/>
+  <rect x="414" y="244" width="22" height="112" fill="#1B1D1C"/>
+  <rect x="466" y="244" width="20" height="112" fill="#C8CDD1"/>
+  <defs>
+    <linearGradient id="indGreen" x1="0" y1="232" x2="0" y2="368" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60B984"/>
+      <stop offset="0.5" stop-color="#3E9663"/>
+      <stop offset="1" stop-color="#276944"/>
+    </linearGradient>
+  </defs>
+</svg>

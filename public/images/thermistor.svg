@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F2F1ED"/>
+  <ellipse cx="400" cy="496" rx="110" ry="16" fill="#000" fill-opacity="0.09"/>
+  <g fill="#B9BFC3" stroke="#858A8E" stroke-width="1.5">
+    <rect x="342" y="328" width="14" height="162" rx="4"/>
+    <rect x="444" y="328" width="14" height="162" rx="4"/>
+  </g>
+  <!-- Dark green/black epoxy disc thermistor -->
+  <ellipse cx="400" cy="240" rx="118" ry="118" fill="url(#ntc)" stroke="#16211C" stroke-width="3"/>
+  <ellipse cx="368" cy="196" rx="44" ry="26" fill="#FFFFFF" fill-opacity="0.12" transform="rotate(-24 368 196)"/>
+  <defs>
+    <radialGradient id="ntc" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#3C4E46"/>
+      <stop offset="0.6" stop-color="#222C28"/>
+      <stop offset="1" stop-color="#141A17"/>
+    </radialGradient>
+  </defs>
+</svg>
